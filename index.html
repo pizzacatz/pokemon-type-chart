@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pokémon Type Chart</title>
+<link rel="icon" href="favicon.ico">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff1df;--panel:#fdf7ef;--hover:#f8efe5;--text:#2c211b;--muted:#6b5a4c;--rule:#e2cfb8;--accent:#a85526;--g1:#a85526;--g2:#c0392b;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0d0d;--panel:#1a1a1a;--hover:#2a2a2a;--text:#f8efe5;--muted:#cfc4ba;--rule:#3a3128;--accent:#ffb072;--g1:#ffd180;--g2:#ff9e80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d0d0d;--panel:#1a1a1a;--hover:#2a2a2a;--text:#f8efe5;--muted:#cfc4ba;--rule:#3a3128;--accent:#ffb072;--g1:#ffd180;--g2:#ff9e80;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:600 15px/1.45 Quicksand,system-ui,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 16px 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font:800 clamp(26px,5vw,40px)/1.1 Montserrat,sans-serif;margin:0;background:linear-gradient(45deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font:700 18px Montserrat,sans-serif;margin:0 0 10px}
+.sub{color:var(--muted);margin:6px 0 20px}
+button{font:inherit;cursor:pointer}
+#theme{background:var(--panel);color:var(--text);border:1px solid var(--rule);border-radius:999px;padding:6px 14px}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:16px;padding:16px;margin-bottom:18px}
+.types{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.t{border:0;border-radius:999px;padding:7px 10px;color:#fff;font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.45);background:var(--c);transition:transform .1s,box-shadow .1s,opacity .1s;text-transform:uppercase;letter-spacing:.04em;font-size:12.5px}
+.types .t:hover{transform:translateY(-1px)}
+.types.has .t:not(.on){opacity:.45}
+.t.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--accent);opacity:1}
+.chip{display:inline-block;margin:3px;font-size:11.5px;padding:4px 10px;border-radius:999px;cursor:default}
+.row{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--rule)}
+.row:first-of-type{border-top:0}
+.lab{flex:0 0 150px;font-weight:700}
+.lab small{display:block;color:var(--muted);font-weight:600}
+.none{color:var(--muted);font-style:italic;padding:4px 0}
+.x4{color:#e5484d}.x2{color:#f08c3a}.x05{color:#3fae6a}.x025{color:#2a9d8f}.x0{color:var(--muted)}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.bar .clear{margin-left:auto;background:none;border:1px solid var(--rule);color:var(--text);border-radius:999px;padding:5px 12px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:12px;margin:0 auto}
+th,td{width:34px;height:30px;text-align:center;border:1px solid var(--rule)}
+th.r{width:auto;padding:0 6px;text-align:right}
+th.v{height:auto;vertical-align:bottom;padding:4px 0}
+th.v span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:11px;display:inline-block}
+th span.t,th.r span{border-radius:6px;padding:3px 6px;color:#fff;background:var(--c);text-shadow:0 1px 2px rgba(0,0,0,.45);font-size:10.5px;text-transform:uppercase}
+td.e2{background:rgba(240,140,58,.75);color:#fff}td.e05{background:rgba(63,174,106,.55)}td.e0{background:#555;color:#fff}
+td.hl,th.hl{outline:2px solid var(--accent);outline-offset:-2px}
+.dim td:not(.hl){opacity:.35}
+.hint{color:var(--muted);font-size:13px;margin-top:8px}
+@media (max-width:560px){.row{flex-direction:column;gap:4px}.lab{flex:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>Pokémon Type Chart</h1><button id="theme">◐ Theme</button></header>
+<p class="sub">Pick one or two types to see how they hold up defensively.</p>
+<div class="card"><div class="types" id="types"></div></div>
+<div class="card"><div class="bar"><h2 id="title" style="margin:0">Select a type</h2><button class="clear" id="clear">Clear</button></div><div id="out"><p class="none">Click a type above. Click a second one for a dual type.</p></div></div>
+<div class="card"><h2>Full chart</h2><div class="scroll"><table id="chart"></table></div><p class="hint">Rows attack, columns defend. Your selected types are highlighted.</p></div>
+</div>
+<script>
+const T=["Normal","Fire","Water","Electric","Grass","Ice","Fighting","Poison","Ground","Flying","Psychic","Bug","Rock","Ghost","Dragon","Dark","Steel","Fairy"];
+const C={Normal:"#9a9a6e",Fire:"#e8762e",Water:"#5a85e8",Electric:"#d9b012",Grass:"#5fae3f",Ice:"#5cbcb9",Fighting:"#b8302a",Poison:"#9a3e98",Ground:"#c9a24f",Flying:"#8f7be8",Psychic:"#e8507e",Bug:"#97a51d",Rock:"#a8902f",Ghost:"#6a5491",Dragon:"#6a35f0",Dark:"#6b5446",Steel:"#9a9ab8",Fairy:"#d6729a"};
+const S={Normal:[[],["Rock","Steel"],["Ghost"]],Fire:[["Grass","Ice","Bug","Steel"],["Fire","Water","Rock","Dragon"],[]],Water:[["Fire","Ground","Rock"],["Water","Grass","Dragon"],[]],Electric:[["Water","Flying"],["Electric","Grass","Dragon"],["Ground"]],Grass:[["Water","Ground","Rock"],["Fire","Grass","Poison","Flying","Bug","Dragon","Steel"],[]],Ice:[["Grass","Ground","Flying","Dragon"],["Fire","Water","Ice","Steel"],[]],Fighting:[["Normal","Ice","Rock","Dark","Steel"],["Poison","Flying","Psychic","Bug","Fairy"],["Ghost"]],Poison:[["Grass","Fairy"],["Poison","Ground","Rock","Ghost"],["Steel"]],Ground:[["Fire","Electric","Poison","Rock","Steel"],["Grass","Bug"],["Flying"]],Flying:[["Grass","Fighting","Bug"],["Electric","Rock","Steel"],[]],Psychic:[["Fighting","Poison"],["Psychic","Steel"],["Dark"]],Bug:[["Grass","Psychic","Dark"],["Fire","Fighting","Poison","Flying","Ghost","Steel","Fairy"],[]],Rock:[["Fire","Ice","Flying","Bug"],["Fighting","Ground","Steel"],[]],Ghost:[["Psychic","Ghost"],["Dark"],["Normal"]],Dragon:[["Dragon"],["Steel"],["Fairy"]],Dark:[["Psychic","Ghost"],["Fighting","Dark","Fairy"],[]],Steel:[["Ice","Rock","Fairy"],["Fire","Water","Electric","Steel"],[]],Fairy:[["Fighting","Dragon","Dark"],["Fire","Poison","Steel"],[]]};
+const eff=(a,d)=>S[a][2].includes(d)?0:S[a][0].includes(d)?2:S[a][1].includes(d)?.5:1;
+let sel=[];
+const chip=t=>`<span class="t chip" style="--c:${C[t]}">${t}</span>`;
+const typesEl=document.getElementById('types');
+typesEl.innerHTML=T.map(t=>`<button class="t" data-t="${t}" style="--c:${C[t]}">${t}</button>`).join('');
+typesEl.onclick=e=>{const t=e.target.dataset.t;if(!t)return;if(sel.includes(t))sel=sel.filter(x=>x!==t);else{sel.push(t);if(sel.length>2)sel.shift()}render()};
+document.getElementById('clear').onclick=()=>{sel=[];render()};
+const tb=document.getElementById('chart');
+tb.innerHTML=`<tr><th></th>${T.map(t=>`<th class="v" data-d="${t}"><span class="t" style="--c:${C[t]}">${t}</span></th>`).join('')}</tr>`+T.map(a=>`<tr><th class="r"><span style="--c:${C[a]}">${a}</span></th>${T.map(d=>{const m=eff(a,d);return `<td data-d="${d}" class="${m==2?'e2':m==.5?'e05':m==0?'e0':''}">${m==2?'2':m==.5?'½':m==0?'0':''}</td>`}).join('')}</tr>`).join('');
+const groups=[[4,"Extremely weak to","×4 damage","x4"],[2,"Weak to","×2 damage","x2"],[.5,"Resists","×½ damage","x05"],[.25,"Doubly resists","×¼ damage","x025"],[0,"Immune to","×0 damage","x0"]];
+function render(){
+  typesEl.classList.toggle('has',sel.length>0);
+  typesEl.querySelectorAll('.t').forEach(b=>b.classList.toggle('on',sel.includes(b.dataset.t)));
+  tb.classList.toggle('dim',sel.length>0);
+  tb.querySelectorAll('[data-d]').forEach(c=>c.classList.toggle('hl',sel.includes(c.dataset.d)));
+  const title=document.getElementById('title'),out=document.getElementById('out');
+  if(!sel.length){title.textContent='Select a type';out.innerHTML='<p class="none">Click a type above. Click a second one for a dual type.</p>';return}
+  title.innerHTML=sel.map(chip).join(' / ')+' defending';
+  const m={};T.forEach(a=>m[a]=sel.reduce((p,d)=>p*eff(a,d),1));
+  out.innerHTML=groups.filter(g=>sel.length==2||(g[0]!=4&&g[0]!=.25)).map(([v,l,s,k])=>{const ts=T.filter(a=>m[a]===v);return `<div class="row"><div class="lab ${k}">${l}<small>${s}</small></div><div>${ts.length?ts.map(chip).join(''):'<div class="none">Nothing</div>'}</div></div>`}).join('');
+}
+const root=document.documentElement;
+try{const s=localStorage.getItem('theme');if(s)root.dataset.theme=s}catch(e){}
+document.getElementById('theme').onclick=()=>{const dark=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;root.dataset.theme=dark?'light':'dark';try{localStorage.setItem('theme',root.dataset.theme)}catch(e){}};
+</script>
+</body>
+</html>
