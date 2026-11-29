@@ -51,7 +51,7 @@ td.hl,th.hl{outline:2px solid var(--accent);outline-offset:-2px}
 <body>
 <div class="wrap">
 <header><h1>Pokémon Type Chart</h1><button id="theme">◐ Theme</button></header>
-<p class="sub">Pick one or two types to see how they hold up defensively.</p>
+<p class="sub">Pick one or two types to see their weaknesses, resistances, and offensive coverage.</p>
 <div class="card"><div class="types" id="types"></div></div>
 <div class="card"><div class="bar"><h2 id="title" style="margin:0">Select a type</h2><button class="clear" id="clear">Clear</button></div><div id="out"><p class="none">Click a type above. Click a second one for a dual type.</p></div></div>
 <div class="card"><h2>Full chart</h2><div class="scroll"><table id="chart"></table></div><p class="hint">Rows attack, columns defend. Your selected types are highlighted.</p></div>
@@ -77,9 +77,12 @@ function render(){
   tb.querySelectorAll('[data-d]').forEach(c=>c.classList.toggle('hl',sel.includes(c.dataset.d)));
   const title=document.getElementById('title'),out=document.getElementById('out');
   if(!sel.length){title.textContent='Select a type';out.innerHTML='<p class="none">Click a type above. Click a second one for a dual type.</p>';return}
-  title.innerHTML=sel.map(chip).join(' / ')+' defending';
+  title.innerHTML=sel.map(chip).join(' / ')+'';
   const m={};T.forEach(a=>m[a]=sel.reduce((p,d)=>p*eff(a,d),1));
   out.innerHTML=groups.filter(g=>sel.length==2||(g[0]!=4&&g[0]!=.25)).map(([v,l,s,k])=>{const ts=T.filter(a=>m[a]===v);return `<div class="row"><div class="lab ${k}">${l}<small>${s}</small></div><div>${ts.length?ts.map(chip).join(''):'<div class="none">Nothing</div>'}</div></div>`}).join('');
+  const sec=(h)=>`<h2 style="margin:18px 0 4px">${h}</h2>`;
+  const og=[[2,"Super effective vs","×2 damage","x2"],[.5,"Not very effective vs","×½ damage","x05"],[0,"No effect on","×0 damage","x0"]];
+  out.innerHTML=sec('🛡️ Defending')+out.innerHTML+sel.map(a=>sec('⚔️ '+chip(a)+' attacking')+og.map(([v,l,s,k])=>{const ts=T.filter(d=>eff(a,d)===v);return `<div class="row"><div class="lab ${k}">${l}<small>${s}</small></div><div>${ts.length?ts.map(chip).join(''):'<div class="none">Nothing</div>'}</div></div>`}).join('')).join('');
 }
 const root=document.documentElement;
 try{const s=localStorage.getItem('theme');if(s)root.dataset.theme=s}catch(e){}
